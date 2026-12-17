@@ -85,9 +85,18 @@ export default function Inicio() {
         </section>
       )}
       <div className="rodape-inicio">
-        <button className="btn-texto" onClick={() => setAjuda(true)}>❓ Como usar o app</button>
-        <a className="btn-texto" href="#/conta">☁️ Minha conta</a>
-        <a className="btn-texto" href="#/backup">💾 Guardar uma cópia em arquivo</a>
+        <button className="acao-rapida entrar" style={{ '--i': 0 }} onClick={() => { setAjuda(true); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>
+          <span className="acao-ic">❓</span>
+          <span className="acao-txt"><strong>Como usar o app</strong><small>Ver o guia rápido de novo</small></span>
+        </button>
+        <a className="acao-rapida entrar" style={{ '--i': 1 }} href="#/conta">
+          <span className="acao-ic">☁️</span>
+          <span className="acao-txt"><strong>Minha conta</strong><small>Guardar tudo na internet</small></span>
+        </a>
+        <a className="acao-rapida entrar" style={{ '--i': 2 }} href="#/backup">
+          <span className="acao-ic">💾</span>
+          <span className="acao-txt"><strong>Guardar uma cópia</strong><small>Salvar tudo num arquivo</small></span>
+        </a>
       </div>
     </div>
   )

@@ -8,6 +8,7 @@ import Backup from './telas/Backup.jsx'
 import Conta from './telas/Conta.jsx'
 // Os moldes da biblioteca (FreeSewing) só são baixados quando a tela pede (ver biblioteca.js).
 import { ListaBiblioteca, MoldeBiblioteca } from './telas/Biblioteca.jsx'
+import { FundoAnimado } from './fundo.jsx'
 
 const MENU = [
   ['', '🏠', 'Início'],
@@ -71,6 +72,7 @@ export default function App() {
   const ativo = (m) => m === atual || (m && atual === m.replace(/s$/, '')) || (m === 'moldes' && atual === 'biblioteca')
   return (
     <div className="app">
+      <FundoAnimado />
       <nav className="menu">
         <div className="marca"><img src={import.meta.env.BASE_URL + 'logo.svg'} alt="" /> Ateliê</div>
         {MENU.map(([r, ic, nome]) => (
