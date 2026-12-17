@@ -195,6 +195,8 @@ export async function desenhar(id, medidas, margemCm = 1) {
   const svg = p.render()
     .split(D.nomeOriginal || '@@').join(nomePt)
     .split('( ephemeral )').join('')
+    // tira o logotipo (caveirinha) da FreeSewing; o crédito em texto continua
+    .replace(/<use[^>]*href="#logo"[^>]*>(\s*<\/use>)?/g, '')
     .replace(/(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), \w{3} \d{1,2}, \d{4}/g, new Date().toLocaleDateString('pt-BR'))
   const erros = p.store?.logs?.error || []
   const ocultas = new Set(Object.entries(p.parts?.[0] || {}).filter(([, v]) => v.hidden).map(([k]) => k))
