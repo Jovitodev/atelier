@@ -6,6 +6,8 @@ import { ListaMoldes, MoldeForm, MoldeDetalhe } from './telas/Moldes.jsx'
 import Videos from './telas/Videos.jsx'
 import Backup from './telas/Backup.jsx'
 import Conta from './telas/Conta.jsx'
+// Os moldes da biblioteca (FreeSewing) só são baixados quando a tela pede (ver biblioteca.js).
+import { ListaBiblioteca, MoldeBiblioteca } from './telas/Biblioteca.jsx'
 
 const MENU = [
   ['', '🏠', 'Início'],
@@ -40,6 +42,10 @@ function Tela({ partes, params }) {
       if (id === 'novo') return <MoldeForm baseId={params.get('base')} />
       if (acao === 'editar') return <MoldeForm id={id} />
       return <MoldeDetalhe id={id} />
+    case 'biblioteca':
+      return id
+        ? <MoldeBiblioteca id={id} clienteId={params.get('cliente')} moldeId={params.get('molde')} />
+        : <ListaBiblioteca />
     case 'videos': return <Videos tecnica={params.get('tecnica')} />
     case 'backup': return <Backup />
     case 'conta': return <Conta />
@@ -62,7 +68,7 @@ export default function App() {
     return () => removeEventListener('hashchange', f)
   }, [])
   const atual = rota.partes[0] || ''
-  const ativo = (m) => m === atual || (m && atual === m.replace(/s$/, ''))
+  const ativo = (m) => m === atual || (m && atual === m.replace(/s$/, '')) || (m === 'moldes' && atual === 'biblioteca')
   return (
     <div className="app">
       <nav className="menu">
@@ -77,7 +83,7 @@ export default function App() {
         </a>
       </nav>
       <main className="conteudo">
-        <Tela key={location.hash + ':' + versao} {...rota} />
+        <div className="pagina" key={location.hash + ':' + versao}><Tela {...rota} /></div>
       </main>
     </div>
   )

@@ -1,11 +1,38 @@
 import { useState } from 'react'
 import { listar, remover, salvar } from '../db.js'
 import { TECNICAS } from '../seed.js'
-import { Topo, Vazio, useCarregar } from '../ui.jsx'
+import { Topo, useCarregar } from '../ui.jsx'
+import { VIDEOS_SUGERIDOS } from '../videosSugeridos.js'
 
 export function idYoutube(url) {
   const m = url.match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/)
   return m?.[1] || null
+}
+
+function CartaoVideo({ yt, titulo, canal, tecnica, nota, url, aberto, abrir, children, i = 0 }) {
+  return (
+    <div className="cartao video entrar" style={{ '--i': i }}>
+      {aberto && yt ? (
+        navigator.onLine ? (
+          <iframe src={`https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0`} title={titulo}
+            allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowFullScreen />
+        ) : <div className="video-off">Precisa de internet para ver o vídeo.</div>
+      ) : yt ? (
+        <button className="video-capa" onClick={abrir} aria-label={'Assistir ' + titulo}>
+          <img src={`https://i.ytimg.com/vi/${yt}/hqdefault.jpg`} alt="" loading="lazy" onError={(e) => { e.target.style.visibility = 'hidden' }} />
+          <span className="play">▶</span>
+        </button>
+      ) : null}
+      <strong className="video-titulo">{titulo}</strong>
+      {canal && <span className="suave pequeno">{canal}</span>}
+      <div className="linha">{tecnica && <span className="tag">{tecnica}</span>}</div>
+      {nota && <p className="suave pequeno">{nota}</p>}
+      <div className="linha video-acoes">
+        {children}
+        <a className="btn-texto" href={url} target="_blank" rel="noreferrer">Abrir no YouTube ↗</a>
+      </div>
+    </div>
+  )
 }
 
 export default function Videos({ tecnica }) {
@@ -14,12 +41,13 @@ export default function Videos({ tecnica }) {
   const [novo, setNovo] = useState(null)
   const [aberto, setAberto] = useState(null)
   if (!videos) return null
-  const lista = videos.filter((v) => !filtro || v.tecnica === filtro).sort((a, b) => b.criadoEm - a.criadoEm)
+  const meus = videos.filter((v) => !filtro || v.tecnica === filtro).sort((a, b) => b.criadoEm - a.criadoEm)
+  const jaTenho = new Set(videos.map((v) => idYoutube(v.url || '')).filter(Boolean))
+  const indicados = VIDEOS_SUGERIDOS.filter((v) => !filtro || v.tecnica === filtro)
 
   return (
     <>
       <Topo titulo="Vídeos" acoes={<button className="btn" onClick={() => setNovo({ titulo: '', url: '', tecnica: filtro || '', notas: '' })}>+ Guardar vídeo</button>} />
-      <p className="suave">Guarde aqui os vídeos que já te ajudaram. Assim não precisa procurar de novo.</p>
       <div className="chips">
         <button className={'chip' + (!filtro ? ' ativo' : '')} onClick={() => setFiltro('')}>Todos</button>
         {TECNICAS.map((t) => (
@@ -28,7 +56,7 @@ export default function Videos({ tecnica }) {
       </div>
 
       {novo && (
-        <form className="form painel" onSubmit={async (e) => {
+        <form className="form painel entrar" onSubmit={async (e) => {
           e.preventDefault()
           if (!idYoutube(novo.url) && !confirm('Esse link não parece ser do YouTube. Guardar mesmo assim?')) return
           await salvar('videos', novo); setNovo(null); recarregar()
@@ -50,43 +78,48 @@ export default function Videos({ tecnica }) {
         </form>
       )}
 
-      {lista.length === 0 && !novo && (
-        <Vazio>
-          Nenhum vídeo salvo {filtro && <>em “{filtro}”</>}.
-          <br />
-          <a href={'https://www.youtube.com/results?search_query=' + encodeURIComponent('costura ' + (filtro || 'passo a passo'))}
-            target="_blank" rel="noreferrer">Procurar no YouTube</a>
-        </Vazio>
+      {meus.length > 0 && (
+        <section>
+          <h2 className="secao">⭐ Meus vídeos</h2>
+          <div className="grade">
+            {meus.map((v, i) => (
+              <CartaoVideo key={v.id} i={i} yt={idYoutube(v.url)} titulo={v.titulo} canal={v.canal} tecnica={v.tecnica} nota={v.notas}
+                url={v.url} aberto={aberto === v.id} abrir={() => setAberto(v.id)}>
+                <button className="btn-texto" onClick={async () => { if (confirm('Tirar este vídeo da sua lista?')) { await remover('videos', v.id); recarregar() } }}>Tirar da lista</button>
+              </CartaoVideo>
+            ))}
+          </div>
+        </section>
       )}
 
-      <div className="grade">
-        {lista.map((v) => {
-          const yt = idYoutube(v.url)
-          return (
-            <div key={v.id} className="cartao video">
-              {aberto === v.id && yt ? (
-                navigator.onLine ? (
-                  <iframe src={`https://www.youtube-nocookie.com/embed/${yt}`} title={v.titulo}
-                    allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowFullScreen />
-                ) : <div className="video-off">Precisa de internet para ver o vídeo.</div>
-              ) : yt ? (
-                <button className="video-capa" onClick={() => setAberto(v.id)} aria-label={'Assistir ' + v.titulo}>
-                  <img src={`https://i.ytimg.com/vi/${yt}/mqdefault.jpg`} alt="" loading="lazy" onError={(e) => { e.target.style.display = 'none' }} />
-                  <span>▶</span>
-                </button>
-              ) : null}
-              <strong>{v.titulo}</strong>
-              {v.tecnica && <span className="tag">{v.tecnica}</span>}
-              {v.notas && <p className="suave">{v.notas}</p>}
-              <div className="linha">
-                <a className="btn sec" href={v.url} target="_blank" rel="noreferrer">Abrir no YouTube</a>
-                <button className="btn-texto"
-                  onClick={async () => { if (confirm('Tirar este vídeo da lista?')) { await remover('videos', v.id); recarregar() } }}>Tirar da lista</button>
-              </div>
-            </div>
-          )
-        })}
-      </div>
+      {indicados.length > 0 && (
+        <section>
+          <h2 className="secao">📺 Indicados para você</h2>
+          <p className="suave pequeno">Vídeos em português que ensinam cada técnica. Toque na imagem para assistir.</p>
+          <div className="grade">
+            {indicados.map((v, i) => {
+              const url = 'https://www.youtube.com/watch?v=' + v.id
+              const guardado = jaTenho.has(v.id)
+              return (
+                <CartaoVideo key={v.id} i={i} yt={v.id} titulo={v.titulo} canal={v.canal} tecnica={v.tecnica} nota={v.nota}
+                  url={url} aberto={aberto === v.id} abrir={() => setAberto(v.id)}>
+                  {guardado
+                    ? <span className="suave pequeno">✔ Está na sua lista</span>
+                    : <button className="btn sec peq" onClick={async () => { await salvar('videos', { titulo: v.titulo, canal: v.canal, url, tecnica: v.tecnica, notas: v.nota }); recarregar() }}>⭐ Guardar</button>}
+                </CartaoVideo>
+              )
+            })}
+          </div>
+        </section>
+      )}
+
+      {filtro && (
+        <p className="centro">
+          <a className="btn-texto" href={'https://www.youtube.com/results?search_query=' + encodeURIComponent('costura ' + filtro)} target="_blank" rel="noreferrer">
+            🔎 Procurar mais vídeos de “{filtro}” no YouTube
+          </a>
+        </p>
+      )}
     </>
   )
 }

@@ -348,6 +348,9 @@ export function ChecklistCorte({ id }) {
               <tbody>{pecas.map((x, i) => <tr key={i}><td>{x.nome}</td><td>{x.qtd}</td><td>{x.obs}</td></tr>)}</tbody>
             </table>
             {molde.fotos?.length > 0 && <FotosEditor fotos={molde.fotos} />}
+            {molde.fonte && (
+              <a className="btn sec" href={`#/biblioteca/${molde.fonte.design}?${p.clienteId && p.clienteId !== molde.fonte.clienteId ? 'cliente=' + p.clienteId : 'molde=' + molde.id}`}>📐 Ver o molde desenhado</a>
+            )}
           </section>
         )}
 

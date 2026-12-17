@@ -70,6 +70,8 @@ const pecasSaia = [
   { nome: 'Cós', qtd: '1x', obs: 'com entretela' },
 ]
 
+export const PASSOS_POR_CATEGORIA = { Saia: passosSaia, Blusa: passosBlusa, Vestido: passosVestido, Calça: passosCalca }
+
 export function dadosIniciais() {
   const agora = Date.now()
   const m = (id, extra) => ({ id, criadoEm: agora, atualizadoEm: agora, fotos: [], exemplo: true, ...extra })

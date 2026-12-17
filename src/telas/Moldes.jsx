@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { listar, obter, remover, salvar } from '../db.js'
 import { FotosEditor, Topo, Vazio, ir, useCarregar } from '../ui.jsx'
+import { AbasMoldes } from './Biblioteca.jsx'
 
 export function ListaMoldes() {
   const [moldes] = useCarregar(() => listar('moldes'))
@@ -11,6 +12,8 @@ export function ListaMoldes() {
   return (
     <>
       <Topo titulo="Moldes" acoes={<a className="btn" href="#/molde/novo">+ Novo</a>} />
+      <AbasMoldes ativa="meus" />
+      <a className="convite-biblioteca" href="#/biblioteca"><strong>📚 Biblioteca de moldes</strong><span>Saia, blusa, vestido e calça que se desenham nas medidas da cliente, prontos para imprimir.</span></a>
       <p className="suave">Cada molde base tem as variações que saem dele.</p>
       {moldes.length === 0 && <Vazio>Nenhum molde ainda.</Vazio>}
       <div className="arvore">
@@ -127,6 +130,7 @@ export function MoldeDetalhe({ id }) {
           <p><span className="tag">{m.categoria}</span> {m.tipo === 'base' ? 'Molde base' : 'Variação'}
             {base && <> de <a href={'#/molde/' + base.id}>{base.nome}</a></>}</p>
           {m.notas && <p className="texto">{m.notas}</p>}
+          {m.fonte && <a className="btn grande" href={`#/biblioteca/${m.fonte.design}?molde=${m.id}`}>📐 Ver o molde desenhado / imprimir</a>}
           <FotosEditor fotos={m.fotos} />
         </section>
         {m.pecas?.length > 0 && (

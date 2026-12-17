@@ -2,7 +2,8 @@
 
 App para celular e tablet: pedidos, clientes e medidas, moldes base com variações,
 passo a passo por pedido, **checklist "Antes de cortar"**, **modo foco** (um passo por tela)
-e uma biblioteca de vídeos do YouTube organizada por técnica.
+uma **biblioteca de moldes que se desenham nas medidas da cliente** (impressão em tamanho real em folhas A4)
+e vídeos do YouTube por técnica, com uma seleção de vídeos indicados em português.
 
 ## Rodar
     npm install
@@ -25,8 +26,14 @@ O app grava primeiro no aparelho (IndexedDB) e funciona sem internet. Com a cont
 - Na publicação, as mesmas duas variáveis vêm de GitHub → Settings → Secrets and variables → Actions → **Variables**.
 - Sincronização: `src/sync.js` (fila de pendentes, apagados viram "lápide", última gravação vence).
 
+## Créditos
+- Moldes da biblioteca: [FreeSewing](https://freesewing.org) (código aberto, licença MIT), traduzidos e adaptados.
+- Fontes: Fraunces e Nunito (SIL Open Font License), incluídas no app.
+
 ## Estrutura
 - `src/db.js` — banco local, fotos comprimidas, backup
 - `src/sync.js` — login e sincronização com o Supabase
+- `src/biblioteca.js` — moldes FreeSewing: medidas, desenho, lista de corte, folhas A4
+- `src/videosSugeridos.js` — vídeos indicados (conferidos no YouTube)
 - `src/seed.js` — moldes de exemplo, status, medidas, itens do checklist de corte
 - `src/telas/` — Início, Pedidos (inclui checklist de corte e modo foco), Clientes, Moldes, Vídeos, Backup
